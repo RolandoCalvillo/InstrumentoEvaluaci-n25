@@ -158,6 +158,34 @@
                         <p class="text-gray-600 mt-1">Gestión completa del sistema CNCI</p>
                     </div>
                     <div class="flex items-center space-x-4">
+                        <!-- Firebase Status Indicator -->
+                        <div class="flex items-center space-x-2">
+                            <div id="firebaseStatus" class="w-3 h-3 rounded-full bg-gray-400"></div>
+                            <span id="firebaseStatusText" class="text-sm text-gray-600">Verificando...</span>
+                        </div>
+                        
+                        <!-- Firebase Sync Buttons -->
+                        <div class="flex space-x-2">
+                            <button onclick="syncToFirebase()" id="syncToFirebaseBtn" class="bg-green-500 hover:bg-green-600 text-white px-3 py-2 rounded-lg text-sm flex items-center" title="Sincronizar datos locales a Firebase">
+                                <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                                </svg>
+                                Subir
+                            </button>
+                            <button onclick="syncFromFirebase()" id="syncFromFirebaseBtn" class="bg-blue-500 hover:bg-blue-600 text-white px-3 py-2 rounded-lg text-sm flex items-center" title="Descargar datos desde Firebase">
+                                <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M9 19l3 3m0 0l3-3m-3 3V10"></path>
+                                </svg>
+                                Descargar
+                            </button>
+                            <button onclick="openFirebaseBackupModal()" class="bg-purple-500 hover:bg-purple-600 text-white px-3 py-2 rounded-lg text-sm flex items-center" title="Respaldo completo">
+                                <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3-3m0 0l-3 3m3-3v12"></path>
+                                </svg>
+                                Respaldo
+                            </button>
+                        </div>
+                        
                         <!-- Year Selector -->
                         <div class="relative">
                             <label class="block text-sm font-medium text-gray-700 mb-1">Año:</label>
@@ -418,6 +446,28 @@
                         <p class="text-gray-600 mt-1">Gestión de Asesores - <span id="supervisorNameDisplay">Juan Supervisor</span></p>
                     </div>
                     <div class="flex items-center space-x-4">
+                        <!-- Firebase Status Indicator -->
+                        <div class="flex items-center space-x-2">
+                            <div id="supervisorFirebaseStatus" class="w-3 h-3 rounded-full bg-gray-400"></div>
+                            <span id="supervisorFirebaseStatusText" class="text-sm text-gray-600">Verificando...</span>
+                        </div>
+                        
+                        <!-- Firebase Sync Buttons -->
+                        <div class="flex space-x-2">
+                            <button onclick="supervisorSyncToFirebase()" id="supervisorSyncToFirebaseBtn" class="bg-green-500 hover:bg-green-600 text-white px-3 py-2 rounded-lg text-sm flex items-center" title="Sincronizar mis datos a Firebase">
+                                <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                                </svg>
+                                Subir
+                            </button>
+                            <button onclick="supervisorSyncFromFirebase()" id="supervisorSyncFromFirebaseBtn" class="bg-blue-500 hover:bg-blue-600 text-white px-3 py-2 rounded-lg text-sm flex items-center" title="Actualizar desde Firebase">
+                                <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M9 19l3 3m0 0l3-3m-3 3V10"></path>
+                                </svg>
+                                Actualizar
+                            </button>
+                        </div>
+                        
                         <!-- Year Selector -->
                         <div class="relative">
                             <label class="block text-sm font-medium text-gray-700 mb-1">Año:</label>
@@ -1632,6 +1682,105 @@
         </div>
     </div>
 
+    <!-- Firebase Backup Modal -->
+    <div id="firebaseBackupModal" class="hidden fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50">
+        <div class="relative top-20 mx-auto p-5 border w-full max-w-2xl shadow-lg rounded-md bg-white">
+            <div class="mt-3">
+                <h3 class="text-lg font-medium text-gray-900 mb-4">Gestión de Respaldos Firebase</h3>
+                <div class="mb-6">
+                    <p class="text-sm text-gray-600 mb-4">Administra los respaldos completos de la base de datos Firebase.</p>
+                    
+                    <div class="space-y-6">
+                        <!-- Backup Status -->
+                        <div class="border border-gray-200 rounded-lg p-4">
+                            <h4 class="text-lg font-semibold text-gray-800 mb-3">Estado del Sistema</h4>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div class="bg-gray-50 rounded p-3">
+                                    <div class="text-sm text-gray-600">Estado de Firebase</div>
+                                    <div id="backupFirebaseStatus" class="text-lg font-semibold text-green-600">Conectado</div>
+                                </div>
+                                <div class="bg-gray-50 rounded p-3">
+                                    <div class="text-sm text-gray-600">Último Respaldo</div>
+                                    <div id="lastBackupDate" class="text-lg font-semibold text-gray-800">Nunca</div>
+                                </div>
+                                <div class="bg-gray-50 rounded p-3">
+                                    <div class="text-sm text-gray-600">Total de Usuarios</div>
+                                    <div id="totalUsers" class="text-lg font-semibold text-blue-600">48</div>
+                                </div>
+                                <div class="bg-gray-50 rounded p-3">
+                                    <div class="text-sm text-gray-600">Total de Evaluaciones</div>
+                                    <div id="totalEvaluations" class="text-lg font-semibold text-purple-600">480</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Backup Actions -->
+                        <div class="border border-gray-200 rounded-lg p-4">
+                            <h4 class="text-lg font-semibold text-gray-800 mb-3">Acciones de Respaldo</h4>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <button onclick="createFullBackup()" class="bg-green-500 hover:bg-green-600 text-white px-4 py-3 rounded-lg flex items-center justify-center">
+                                    <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3-3m0 0l-3 3m3-3v12"></path>
+                                    </svg>
+                                    Crear Respaldo Completo
+                                </button>
+                                <button onclick="downloadBackupJSON()" class="bg-blue-500 hover:bg-blue-600 text-white px-4 py-3 rounded-lg flex items-center justify-center">
+                                    <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                                    </svg>
+                                    Descargar JSON
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Restore Section -->
+                        <div class="border border-gray-200 rounded-lg p-4">
+                            <h4 class="text-lg font-semibold text-gray-800 mb-3">Restaurar Datos</h4>
+                            <div class="mb-4">
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Subir archivo de respaldo (JSON)</label>
+                                <input type="file" id="restoreFile" accept=".json" class="w-full px-3 py-2 border border-gray-300 rounded-lg">
+                            </div>
+                            <div class="flex space-x-3">
+                                <button onclick="validateBackupFile()" class="bg-yellow-500 hover:bg-yellow-600 text-white px-4 py-2 rounded-lg flex items-center">
+                                    <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                    </svg>
+                                    Validar Archivo
+                                </button>
+                                <button onclick="restoreFromBackup()" class="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-lg flex items-center">
+                                    <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                                    </svg>
+                                    Restaurar Datos
+                                </button>
+                            </div>
+                            <div class="mt-2 text-xs text-red-600">
+                                ⚠️ La restauración reemplazará todos los datos actuales. Esta acción no se puede deshacer.
+                            </div>
+                        </div>
+
+                        <!-- Sync Log -->
+                        <div class="border border-gray-200 rounded-lg p-4">
+                            <h4 class="text-lg font-semibold text-gray-800 mb-3">Registro de Sincronización</h4>
+                            <div id="syncLog" class="bg-gray-50 rounded p-3 h-32 overflow-y-auto text-sm font-mono">
+                                <div class="text-gray-600">Esperando actividad...</div>
+                            </div>
+                            <button onclick="clearSyncLog()" class="mt-2 text-sm text-gray-600 hover:text-gray-800">
+                                Limpiar registro
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="flex justify-end space-x-3 mt-6">
+                    <button onclick="closeFirebaseBackupModal()" class="px-4 py-2 bg-gray-300 text-gray-700 rounded-lg hover:bg-gray-400">
+                        Cerrar
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- Supervisor CSV Import Modal -->
     <div id="supervisorCSVImportModal" class="hidden fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50">
         <div class="relative top-20 mx-auto p-5 border w-full max-w-2xl shadow-lg rounded-md bg-white">
@@ -2522,6 +2671,9 @@
             
             // Setup event listeners
             setupEventListeners();
+            
+            // Update Firebase status indicators
+            updateFirebaseStatusIndicators();
             
             // Hide loading state
             hideLoadingState();
@@ -3831,6 +3983,423 @@
         function saveAsesorDetails() { console.log('Save asesor details'); }
         function switchDetailsTab(tabName) { console.log('Switch details tab', tabName); }
 
+        // Firebase Status and Sync Functions
+        function updateFirebaseStatusIndicators() {
+            const adminStatus = document.getElementById('firebaseStatus');
+            const adminStatusText = document.getElementById('firebaseStatusText');
+            const supervisorStatus = document.getElementById('supervisorFirebaseStatus');
+            const supervisorStatusText = document.getElementById('supervisorFirebaseStatusText');
+            
+            if (isFirebaseReady) {
+                if (adminStatus) {
+                    adminStatus.className = 'w-3 h-3 rounded-full bg-green-500';
+                    adminStatusText.textContent = 'Conectado';
+                }
+                if (supervisorStatus) {
+                    supervisorStatus.className = 'w-3 h-3 rounded-full bg-green-500';
+                    supervisorStatusText.textContent = 'Conectado';
+                }
+            } else {
+                if (adminStatus) {
+                    adminStatus.className = 'w-3 h-3 rounded-full bg-red-500';
+                    adminStatusText.textContent = 'Desconectado';
+                }
+                if (supervisorStatus) {
+                    supervisorStatus.className = 'w-3 h-3 rounded-full bg-red-500';
+                    supervisorStatusText.textContent = 'Desconectado';
+                }
+            }
+        }
+
+        function addToSyncLog(message) {
+            const syncLog = document.getElementById('syncLog');
+            if (syncLog) {
+                const timestamp = new Date().toLocaleTimeString();
+                const logEntry = document.createElement('div');
+                logEntry.className = 'text-gray-800 mb-1';
+                logEntry.textContent = `[${timestamp}] ${message}`;
+                syncLog.appendChild(logEntry);
+                syncLog.scrollTop = syncLog.scrollHeight;
+            }
+        }
+
+        // Super Admin Firebase Sync Functions
+        async function syncToFirebase() {
+            if (!isFirebaseReady) {
+                alert('Firebase no está disponible. Verifica tu conexión.');
+                return;
+            }
+
+            const btn = document.getElementById('syncToFirebaseBtn');
+            const originalText = btn.innerHTML;
+            
+            try {
+                btn.innerHTML = '<div class="loading-spinner mr-2"></div>Sincronizando...';
+                btn.disabled = true;
+                
+                addToSyncLog('Iniciando sincronización completa a Firebase...');
+                
+                // Sync users
+                addToSyncLog('Sincronizando usuarios...');
+                for (const [username, userData] of Object.entries(demoUsers)) {
+                    await FirebaseAPI.saveUser(username, userData);
+                }
+                
+                // Sync modules
+                addToSyncLog('Sincronizando módulos...');
+                for (const [year, yearModules] of Object.entries(modulesDatabase)) {
+                    for (const [code, moduleData] of Object.entries(yearModules)) {
+                        await FirebaseAPI.saveModule(year, code, moduleData);
+                    }
+                }
+                
+                // Sync evaluation structure
+                addToSyncLog('Sincronizando estructura de evaluación...');
+                await FirebaseAPI.saveEvaluationStructure(evaluationStructure);
+                
+                // Sync evaluations
+                addToSyncLog('Sincronizando evaluaciones...');
+                for (const [username, userData] of Object.entries(evaluationData)) {
+                    await FirebaseAPI.saveEvaluation(username, userData);
+                }
+                
+                addToSyncLog('✅ Sincronización completada exitosamente');
+                alert('Datos sincronizados exitosamente a Firebase.');
+                
+            } catch (error) {
+                console.error('Error syncing to Firebase:', error);
+                addToSyncLog(`❌ Error: ${error.message}`);
+                alert('Error al sincronizar datos. Revisa la consola para más detalles.');
+            } finally {
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+            }
+        }
+
+        async function syncFromFirebase() {
+            if (!isFirebaseReady) {
+                alert('Firebase no está disponible. Verifica tu conexión.');
+                return;
+            }
+
+            const btn = document.getElementById('syncFromFirebaseBtn');
+            const originalText = btn.innerHTML;
+            
+            try {
+                btn.innerHTML = '<div class="loading-spinner mr-2"></div>Descargando...';
+                btn.disabled = true;
+                
+                addToSyncLog('Iniciando descarga desde Firebase...');
+                
+                // Load users
+                addToSyncLog('Descargando usuarios...');
+                const users = await FirebaseAPI.getUsers();
+                Object.assign(demoUsers, users);
+                
+                // Load modules
+                addToSyncLog('Descargando módulos...');
+                const modules = await FirebaseAPI.getModules();
+                Object.assign(modulesDatabase, modules);
+                
+                // Load evaluation structure
+                addToSyncLog('Descargando estructura de evaluación...');
+                const structure = await FirebaseAPI.getEvaluationStructure();
+                Object.assign(evaluationStructure, structure);
+                
+                // Load evaluations
+                addToSyncLog('Descargando evaluaciones...');
+                const evaluations = await FirebaseAPI.getEvaluations();
+                Object.assign(evaluationData, evaluations);
+                
+                // Refresh UI
+                if (currentUser?.role === 'super_admin') {
+                    loadAdminUsers();
+                    loadAdminModules();
+                }
+                
+                addToSyncLog('✅ Descarga completada exitosamente');
+                alert('Datos actualizados desde Firebase.');
+                
+            } catch (error) {
+                console.error('Error syncing from Firebase:', error);
+                addToSyncLog(`❌ Error: ${error.message}`);
+                alert('Error al descargar datos. Revisa la consola para más detalles.');
+            } finally {
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+            }
+        }
+
+        // Supervisor Firebase Sync Functions
+        async function supervisorSyncToFirebase() {
+            if (!isFirebaseReady) {
+                alert('Firebase no está disponible. Verifica tu conexión.');
+                return;
+            }
+
+            const btn = document.getElementById('supervisorSyncToFirebaseBtn');
+            const originalText = btn.innerHTML;
+            
+            try {
+                btn.innerHTML = '<div class="loading-spinner mr-2"></div>Subiendo...';
+                btn.disabled = true;
+                
+                // Get supervisor's asesores
+                const supervisorAsesores = Object.entries(demoUsers)
+                    .filter(([username, user]) => user.role === 'asesor' && user.supervisor === currentUser.username);
+                
+                // Sync supervisor's asesores
+                for (const [username, userData] of supervisorAsesores) {
+                    await FirebaseAPI.saveUser(username, userData);
+                }
+                
+                // Sync evaluation structure
+                await FirebaseAPI.saveEvaluationStructure(evaluationStructure);
+                
+                // Sync evaluations for supervisor's asesores
+                for (const [username] of supervisorAsesores) {
+                    if (evaluationData[username]) {
+                        await FirebaseAPI.saveEvaluation(username, evaluationData[username]);
+                    }
+                }
+                
+                alert('Datos de tus asesores sincronizados exitosamente.');
+                
+            } catch (error) {
+                console.error('Error syncing supervisor data:', error);
+                alert('Error al sincronizar datos. Inténtalo de nuevo.');
+            } finally {
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+            }
+        }
+
+        async function supervisorSyncFromFirebase() {
+            if (!isFirebaseReady) {
+                alert('Firebase no está disponible. Verifica tu conexión.');
+                return;
+            }
+
+            const btn = document.getElementById('supervisorSyncFromFirebaseBtn');
+            const originalText = btn.innerHTML;
+            
+            try {
+                btn.innerHTML = '<div class="loading-spinner mr-2"></div>Actualizando...';
+                btn.disabled = true;
+                
+                // Load all users to get updated asesor data
+                const users = await FirebaseAPI.getUsers();
+                Object.assign(demoUsers, users);
+                
+                // Load evaluation structure
+                const structure = await FirebaseAPI.getEvaluationStructure();
+                Object.assign(evaluationStructure, structure);
+                
+                // Load evaluations
+                const evaluations = await FirebaseAPI.getEvaluations();
+                Object.assign(evaluationData, evaluations);
+                
+                // Refresh UI
+                loadSupervisorAsesores();
+                loadCategoriesManagement();
+                
+                alert('Datos actualizados desde Firebase.');
+                
+            } catch (error) {
+                console.error('Error syncing from Firebase:', error);
+                alert('Error al actualizar datos. Inténtalo de nuevo.');
+            } finally {
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+            }
+        }
+
+        // Firebase Backup Functions
+        function openFirebaseBackupModal() {
+            document.getElementById('firebaseBackupModal').classList.remove('hidden');
+            updateBackupModalStatus();
+        }
+
+        function closeFirebaseBackupModal() {
+            document.getElementById('firebaseBackupModal').classList.add('hidden');
+        }
+
+        function updateBackupModalStatus() {
+            const statusElement = document.getElementById('backupFirebaseStatus');
+            const usersCount = document.getElementById('totalUsers');
+            const evaluationsCount = document.getElementById('totalEvaluations');
+            
+            if (statusElement) {
+                statusElement.textContent = isFirebaseReady ? 'Conectado' : 'Desconectado';
+                statusElement.className = isFirebaseReady ? 'text-lg font-semibold text-green-600' : 'text-lg font-semibold text-red-600';
+            }
+            
+            if (usersCount) {
+                usersCount.textContent = Object.keys(demoUsers).length;
+            }
+            
+            if (evaluationsCount) {
+                let totalEvals = 0;
+                Object.values(evaluationData).forEach(userData => {
+                    Object.values(userData).forEach(yearData => {
+                        totalEvals += Object.keys(yearData).length;
+                    });
+                });
+                evaluationsCount.textContent = totalEvals;
+            }
+        }
+
+        async function createFullBackup() {
+            if (!isFirebaseReady) {
+                alert('Firebase no está disponible para crear respaldo.');
+                return;
+            }
+
+            try {
+                addToSyncLog('Creando respaldo completo...');
+                
+                const backupData = {
+                    timestamp: new Date().toISOString(),
+                    users: demoUsers,
+                    modules: modulesDatabase,
+                    evaluationStructure: evaluationStructure,
+                    evaluations: evaluationData
+                };
+                
+                // Save backup to Firebase
+                await db.collection('backups').doc(`backup_${Date.now()}`).set(backupData);
+                
+                // Update last backup date
+                localStorage.setItem('lastBackupDate', new Date().toLocaleString());
+                document.getElementById('lastBackupDate').textContent = new Date().toLocaleString();
+                
+                addToSyncLog('✅ Respaldo creado exitosamente');
+                alert('Respaldo completo creado exitosamente en Firebase.');
+                
+            } catch (error) {
+                console.error('Error creating backup:', error);
+                addToSyncLog(`❌ Error creando respaldo: ${error.message}`);
+                alert('Error al crear respaldo. Revisa la consola para más detalles.');
+            }
+        }
+
+        function downloadBackupJSON() {
+            try {
+                const backupData = {
+                    timestamp: new Date().toISOString(),
+                    users: demoUsers,
+                    modules: modulesDatabase,
+                    evaluationStructure: evaluationStructure,
+                    evaluations: evaluationData
+                };
+                
+                const dataStr = JSON.stringify(backupData, null, 2);
+                const dataBlob = new Blob([dataStr], { type: 'application/json' });
+                
+                const link = document.createElement('a');
+                link.href = URL.createObjectURL(dataBlob);
+                link.download = `cnci_backup_${new Date().toISOString().split('T')[0]}.json`;
+                link.click();
+                
+                addToSyncLog('✅ Respaldo JSON descargado');
+                
+            } catch (error) {
+                console.error('Error downloading backup:', error);
+                addToSyncLog(`❌ Error descargando respaldo: ${error.message}`);
+                alert('Error al descargar respaldo JSON.');
+            }
+        }
+
+        async function validateBackupFile() {
+            const fileInput = document.getElementById('restoreFile');
+            const file = fileInput.files[0];
+            
+            if (!file) {
+                alert('Por favor selecciona un archivo de respaldo.');
+                return;
+            }
+            
+            try {
+                const text = await file.text();
+                const backupData = JSON.parse(text);
+                
+                // Validate structure
+                const requiredKeys = ['users', 'modules', 'evaluationStructure', 'evaluations'];
+                const hasAllKeys = requiredKeys.every(key => backupData.hasOwnProperty(key));
+                
+                if (hasAllKeys) {
+                    addToSyncLog('✅ Archivo de respaldo válido');
+                    alert('Archivo de respaldo válido. Puedes proceder con la restauración.');
+                } else {
+                    addToSyncLog('❌ Archivo de respaldo inválido - estructura incorrecta');
+                    alert('Archivo de respaldo inválido. Verifica que sea un respaldo completo.');
+                }
+                
+            } catch (error) {
+                console.error('Error validating backup:', error);
+                addToSyncLog(`❌ Error validando archivo: ${error.message}`);
+                alert('Error al validar archivo. Verifica que sea un JSON válido.');
+            }
+        }
+
+        async function restoreFromBackup() {
+            const fileInput = document.getElementById('restoreFile');
+            const file = fileInput.files[0];
+            
+            if (!file) {
+                alert('Por favor selecciona un archivo de respaldo.');
+                return;
+            }
+            
+            if (!confirm('⚠️ Esta acción reemplazará TODOS los datos actuales. ¿Estás seguro de continuar?')) {
+                return;
+            }
+            
+            try {
+                addToSyncLog('Iniciando restauración desde respaldo...');
+                
+                const text = await file.text();
+                const backupData = JSON.parse(text);
+                
+                // Restore data
+                Object.assign(demoUsers, backupData.users);
+                Object.assign(modulesDatabase, backupData.modules);
+                Object.assign(evaluationStructure, backupData.evaluationStructure);
+                Object.assign(evaluationData, backupData.evaluations);
+                
+                // Sync to Firebase if available
+                if (isFirebaseReady) {
+                    addToSyncLog('Sincronizando datos restaurados a Firebase...');
+                    await syncToFirebase();
+                }
+                
+                // Refresh UI
+                if (currentUser?.role === 'super_admin') {
+                    loadAdminUsers();
+                    loadAdminModules();
+                } else if (currentUser?.role === 'supervisor') {
+                    loadSupervisorAsesores();
+                    loadCategoriesManagement();
+                }
+                
+                addToSyncLog('✅ Restauración completada exitosamente');
+                alert('Datos restaurados exitosamente desde el respaldo.');
+                closeFirebaseBackupModal();
+                
+            } catch (error) {
+                console.error('Error restoring backup:', error);
+                addToSyncLog(`❌ Error restaurando: ${error.message}`);
+                alert('Error al restaurar datos. Verifica el archivo de respaldo.');
+            }
+        }
+
+        function clearSyncLog() {
+            const syncLog = document.getElementById('syncLog');
+            if (syncLog) {
+                syncLog.innerHTML = '<div class="text-gray-600">Registro limpiado...</div>';
+            }
+        }
+
         // Logout function
         function logout() {
             currentUser = null;
@@ -3848,5 +4417,5 @@
             document.getElementById('errorMessage').classList.add('hidden');
         }
     </script>
-<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'97a52f6225fa85e7',t:'MTc1NzA2OTYzMC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'97a53abc877e85e7',t:'MTc1NzA3MDA5NC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>
